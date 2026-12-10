@@ -2,8 +2,8 @@ name: NSE OI Data
 
 on:
   schedule:
-    - cron: "30 15 * * 1-5"   # raat 9:00 baje IST
-    - cron: "30 18 * * 1-5"   # raat 12:00 baje IST (catch-up)
+    - cron: "7,17,27,37,47,57 14-17 * * 1-5"   # shaam 7:37 se raat 11:27 IST, har 10 min
+    - cron: "30 18 * * 1-5"                    # raat 12:00 IST (catch-up, pehle jaisa)
   workflow_dispatch:
     inputs:
       start_date:

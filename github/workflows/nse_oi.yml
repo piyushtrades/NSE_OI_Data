@@ -2,7 +2,7 @@ name: NSE OI Data
 
 on:
   schedule:
-    - - cron: "37,47,57 12 * * 1-5"              # shaam 6:07 se 6:27 IST
+    - cron: "37,47,57 12 * * 1-5"              # shaam 6:07 se 6:27 IST
 
     - cron: "7,17,27,37,47,57 13-15 * * 1-5"   # shaam 6:37 se raat 9:27 IST
 

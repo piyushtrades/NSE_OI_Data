@@ -93,10 +93,23 @@ def load_hist():
     return rows
 
 
+def weekdays_missing(have, latest):
+    """Aakhri saved date ke baad latest tak kitne weekdays baaki hain."""
+    if not have:
+        return 99
+    d, n = date.fromisoformat(max(have)) + timedelta(days=1), 0
+    while d <= latest:
+        n += d.weekday() < 5
+        d += timedelta(days=1)
+    return n
+
+
 def main():
-    today = (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).date()
+    now = datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)
+    # shaam 6 baje se pehle (ya aadhi raat ke baad late run) aaj ki file nahi maangni
+    latest = now.date() if now.hour >= 18 else now.date() - timedelta(days=1)
     s, e = os.environ.get("START_DATE", "").strip(), os.environ.get("END_DATE", "").strip()
-    end = date.fromisoformat(e) if e else today
+    end = date.fromisoformat(e) if e else latest
     start = date.fromisoformat(s) if s else end - timedelta(days=7)
 
     hist = load_hist()
@@ -121,8 +134,9 @@ def main():
             serial = (date.fromisoformat(r[0]) - EPOCH).days
             w.writerow([serial] + r[1:8] + [r[0]])
     print(f"\nNaye din add hue: {added} | errors (block/format): {errors} | total rows: {len(hist)}")
-    if errors and not added:
-        print("NSE se koi data nahi aaya (shayad GitHub ko block kiya hai). Upar ke HTTP codes dekho.")
+    # ek din ki kami (holiday / file late) par fail nahi; 2+ din pichhe ho tabhi
+    if errors and not added and (s or e or weekdays_missing(have, latest) >= 2):
+        print("NSE se koi data nahi aaya (block ya format issue). Upar ke HTTP codes dekho.")
         sys.exit(1)
 
 
